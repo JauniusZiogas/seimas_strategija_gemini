@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seimo Statuto Potencialo Analizė</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Stone, Slate, with a Muted Teal accent) -->
+    <!-- Application Structure Plan: The application uses a thematic, tab-based navigation (Santrauka, Iššūkiai, Instrumentai, Rekomendacijos) instead of a linear report format. This prioritizes user-driven exploration and aligns with how a user might want to engage with the material. The core of the application is the 'Instrumentai' (Instruments) section, which uses a dropdown to dynamically load side-by-side comparisons of different countries' parliamentary tools. This facilitates the direct comparative analysis that is central to the research. This structure is more engaging and efficient for the user than reading through separate, static chapters. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Lietuvos strateginiai iššūkiai -> Goal: Inform -> Viz/Presentation Method: Interactive cards/tabs -> Interaction: User clicks on a challenge to reveal descriptive text. -> Justification: Allows the user to focus on one problem at a time, preventing information overload. -> Library/Method: Vanilla JS.
+        2. Report Info: Lyginamoji parlamentinių įrankių analizė -> Goal: Compare -> Viz/Presentation Method: A radar chart alongside dynamic text blocks for each country. -> Interaction: User selects a parliamentary instrument from a dropdown, which updates both the chart data and the descriptive texts. -> Justification: The radar chart provides an immediate, multi-dimensional visual comparison of countries based on key metrics (e.g., expert involvement, legislative impact). This makes the core comparative analysis of the report intuitive and easy to grasp. -> Library/Method: Chart.js (Canvas).
+        3. Report Info: Rekomendacijos -> Goal: Organize & Inform -> Viz/Presentation Method: A structured list grouped by category (statute, practice, institutional). -> Interaction: The content is presented in clear, thematic sections. -> Justification: Organizes a potentially long list of recommendations into digestible, actionable categories. -> Library/Method: HTML/CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            border-bottom-color: #14b8a6; /* teal-500 */
+            color: #0f172a; /* slate-900 */
+        }
+        .nav-link:hover {
+            border-bottom-color: #5eead4; /* teal-300 */
+            color: #334155; /* slate-700 */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .challenge-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .challenge-btn.active {
+            background-color: #14b8a6; /* teal-500 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900">Seimo Statuto Potencialo Analizė</h1>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#santauka" class="nav-link active font-semibold text-slate-600 pb-1" data-tab="santauka">Santrauka</a>
+                    <a href="#issukiai" class="nav-link font-semibold text-slate-600 pb-1" data-tab="issukiai">Strateginiai Iššūkiai</a>
+                    <a href="#instrumentai" class="nav-link font-semibold text-slate-600 pb-1" data-tab="instrumentai">Lyginamoji Analizė</a>
+                    <a href="#rekomendacijos" class="nav-link font-semibold text-slate-600 pb-1" data-tab="rekomendacijos">Rekomendacijos</a>
+                </nav>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                        <option value="santauka">Santrauka</option>
+                        <option value="issukiai">Iššūkiai</option>
+                        <option value="instrumentai">Lyginamoji Analizė</option>
+                        <option value="rekomendacijos">Rekomendacijos</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <section id="santauka" class="tab-content">
+            <div class="card p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-4">Tyrimo Esmė</h2>
+                <p class="text-lg text-slate-600 mb-6">
+                    Ši interaktyvi ataskaita pristato tyrimą, skirtą įvertinti Lietuvos Respublikos Seimo statuto potencialą sprendžiant strategines valstybės problemas. Dažnai parlamentas pernelyg įsitraukia į smulkius, taktinius klausimus, o ilgalaikės problemos, tokios kaip demografinė krizė ar energetinė transformacija, sprendžiamos fragmentiškai. Šio tyrimo tikslas – išsiaiškinti, ar Seimo statutas suteikia pakankamai įrankių efektyviam strateginių problemų sprendimui, ir kaip šie įrankiai naudojami praktikoje, lyginant su sėkmingais Vakarų šalių pavyzdžiais.
+                </p>
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="bg-slate-100 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg text-slate-800">Problematika</h3>
+                        <p class="text-slate-600 mt-1">Fragmentiškas strateginių problemų sprendimas Seime.</p>
+                    </div>
+                    <div class="bg-slate-100 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg text-slate-800">Tikslas</h3>
+                        <p class="text-slate-600 mt-1">Pateikti rekomendacijas Seimo efektyvumui didinti remiantis lyginamąja analize.</p>
+                    </div>
+                    <div class="bg-slate-100 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg text-slate-800">Metodologija</h3>
+                        <p class="text-slate-600 mt-1">Lyginamoji analizė, dokumentų analizė, atvejo studijos (Vokietija, JAV, Suomija).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="issukiai" class="tab-content hidden">
+            <div class="text-center mb-8">
+                 <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Svarbiausi Lietuvos Strateginiai Iššūkiai</h2>
+                 <p class="text-lg text-slate-600 max-w-3xl mx-auto">Pasirinkite iššūkį, norėdami pamatyti jo apžvalgą. Šių problemų identifikavimas yra pirmas žingsnis, siekiant įvertinti, kaip parlamentiniai mechanizmai gali prisidėti prie jų sprendimo.</p>
+            </div>
+            <div class="flex justify-center flex-wrap gap-3 mb-8" id="challenge-buttons">
+                <button class="challenge-btn active px-4 py-2 rounded-full font-semibold bg-white border border-slate-200 text-slate-700" data-challenge="demography">Demografinė krizė</button>
+                <button class="challenge-btn px-4 py-2 rounded-full font-semibold bg-white border border-slate-200 text-slate-700" data-challenge="inequality">Socialinė nelygybė</button>
+                <button class="challenge-btn px-4 py-2 rounded-full font-semibold bg-white border border-slate-200 text-slate-700" data-challenge="energy">Energetinis saugumas</button>
+                <button class="challenge-btn px-4 py-2 rounded-full font-semibold bg-white border border-slate-200 text-slate-700" data-challenge="security">Nacionalinis saugumas</button>
+            </div>
+            <div class="card p-6 md:p-8 min-h-[250px]">
+                <div id="challenge-content"></div>
+            </div>
+        </section>
+
+        <section id="instrumentai" class="tab-content hidden">
+            <div class="text-center mb-8">
+                 <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Parlamentinių Instrumentų Analizė</h2>
+                 <p class="text-lg text-slate-600 max-w-3xl mx-auto">Pasirinkite parlamentinį instrumentą ir palyginkite, kaip jis veikia Lietuvoje ir pasirinktose užsienio šalyse. Vizualizacija padeda greitai įvertinti skirtumus pagal pagrindinius efektyvumo kriterijus.</p>
+            </div>
+            <div class="mb-8 max-w-sm mx-auto">
+                 <label for="instrument-selector" class="block text-sm font-medium text-slate-700 mb-1">Pasirinkite instrumentą:</label>
+                 <select id="instrument-selector" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-lg p-2">
+                     <option value="future_committee">Ateities komitetai ir strateginis planavimas</option>
+                     <option value="investigation_committee">Specialiosios tyrimo komisijos</option>
+                     <option value="expert_analysis">Ekspertinių žinių panaudojimas</option>
+                 </select>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-8 items-center">
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-6" id="instrument-country-cards">
+                </div>
+            </div>
+        </section>
+
+        <section id="rekomendacijos" class="tab-content hidden">
+             <div class="text-center mb-8">
+                 <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Rekomendacijos Seimo Veiklos Efektyvumui</h2>
+                 <p class="text-lg text-slate-600 max-w-3xl mx-auto">Remiantis atlikta analize, teikiamos konkrečios rekomendacijos, suskirstytos į tris pagrindines sritis, siekiant sustiprinti Seimo vaidmenį sprendžiant esmines valstybės problemas.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold text-teal-600 mb-3">Seimo Statuto Pakeitimai</h3>
+                    <ul class="space-y-2 list-disc list-inside text-slate-600">
+                        <li>Įtvirtinti Vokietijos "Enquete-Kommissionen" modelį, steigiant mišrias parlamentarų ir ekspertų komisijas strateginėms problemoms nagrinėti.</li>
+                        <li>Išplėsti Ateities komiteto galias, suteikiant teisę teikti privalomas išvadas dėl visų strateginę reikšmę turinčių įstatymų projektų.</li>
+                        <li>Nustatyti privalomą ilgalaikio poveikio vertinimą (angl. foresight analysis) svarbiausioms reformoms.</li>
+                    </ul>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-xl font-bold text-teal-600 mb-3">Darbo Praktikos ir Procedūrų Gerinimas</h3>
+                    <ul class="space-y-2 list-disc list-inside text-slate-600">
+                        <li>Reguliariai rengti plenarinius posėdžius, skirtus išimtinai vienos strateginės problemos (pvz., demografijos) svarstymui.</li>
+                        <li>Stiprinti komitetų bendradarbiavimą svarstant kompleksines problemas, rengiant bendrus posėdžius ir išvadas.</li>
+                        <li>Efektyviau išnaudoti parlamentinės kontrolės mechanizmus, fokusuojantis į strateginių programų įgyvendinimo stebėseną, o ne trumpalaikes krizes.</li>
+                    </ul>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-xl font-bold text-teal-600 mb-3">Pagalbinių Padalinių Stiprinimas</h3>
+                    <ul class="space-y-2 list-disc list-inside text-slate-600">
+                        <li>Stiprinti Seimo kanceliarijos analitinius pajėgumus, įsteigiant padalinį, analogišką JAV Kongreso tyrimų tarnybai (CRS).</li>
+                        <li>Užtikrinti Seimo nariams lengvai prieinamą nešališką, giluminę analizę ir duomenis strateginiais klausimais.</li>
+                        <li>Sukurti nuolatinę platformą bendradarbiavimui su mokslo institucijomis ir socialiniais partneriais, panašiai kaip veikia Suomijos modelis.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const researchData = {
+                challenges: {
+                    demography: {
+                        title: "Demografinė krizė",
+                        content: "Lietuva susiduria su viena sparčiausių visuomenės senėjimo ir gyventojų skaičiaus mažėjimo tendencijų ES. Problemos apima mažą gimstamumą, didelę emigraciją ir su tuo susijusį spaudimą socialinės apsaugos ir sveikatos priežiūros sistemoms. Ilgalaikiai sprendimai reikalauja kompleksinės šeimos, imigracijos, regioninės politikos ir darbo rinkos reformų."
+                    },
+                    inequality: {
+                        title: "Socialinė ir regioninė nelygybė",
+                        content: "Pajamų nelygybė ir skurdo rizika Lietuvoje išlieka vieni didžiausių ES. Egzistuoja ryškūs socialiniai ir ekonominiai skirtumai tarp didžiųjų miestų ir regionų, kurie susiduria su investicijų stoka, mažėjančiu paslaugų prieinamumu ir darbo vietų trūkumu. Tai kelia grėsmę socialinei sanglaudai ir tvariam valstybės vystymuisi."
+                    },
+                    energy: {
+                        title: "Energetinis saugumas ir transformacija",
+                        content: "Perėjimas prie žaliosios energetikos ir visiškos energetinės nepriklausomybės nuo nepatikimų tiekėjų yra esminis strateginis tikslas. Tai apima atsinaujinančių energijos šaltinių plėtrą, tinklų modernizavimą ir energijos efektyvumo didinimą. Šie sprendimai reikalauja didelių investicijų ir ilgalaikio teisinio bei politinio stabilumo."
+                    },
+                    security: {
+                        title: "Nacionalinis saugumas kintančioje geopolitinėje aplinkoje",
+                        content: "Agresyvi Rusijos politika, hibridinės grėsmės, kibernetinės atakos ir dezinformacija reikalauja nuolatinio gynybos pajėgumų stiprinimo ir visuotinės gynybos principų įgyvendinimo. Būtina užtikrinti ilgalaikį ir stabilų finansavimą krašto apsaugai, modernizuoti kariuomenę ir stiprinti visuomenės atsparumą."
+                    }
+                },
+                instruments: {
+                    future_committee: {
+                        title: "Ateities komitetai ir strateginis planavimas",
+                        chartLabels: ["Strateginė Įtaka", "Ekspertų Įtraukimas", "Poveikis Teisėkūrai", "Viešumas"],
+                        countries: {
+                            lt: { name: "Lietuva", text: "Ateities komitetas veikia, tačiau jo galios ir reali įtaka strateginiams sprendimams yra ribota, dažnai apsiribojant diskusijomis, o ne privalomomis išvadomis.", scores: [2, 3, 2, 3] },
+                            de: { name: "Vokietija", text: "Neturi tiesioginio analogo, tačiau strategines funkcijas iš dalies atlieka specializuotos 'Enquete' komisijos, kurios teikia išsamias ataskaitas ir rekomendacijas.", scores: [4, 5, 4, 4] },
+                            us: { name: "JAV", text: "Strateginį planavimą vykdo per specializuotus komitetus ir agentūras (GAO, CRS), kurios teikia ilgalaikes prognozes ir analizę Kongresui.", scores: [4, 5, 3, 3] },
+                            fi: { name: "Suomija", text: "Pasaulinis pavyzdys. Ateities komitetas aktyviai formuoja nacionalinę strategiją, teikia privalomas peržiūras Vyriausybės ateities ataskaitoms ir glaudžiai bendradarbiauja su mokslu.", scores: [5, 5, 5, 5] },
+                        }
+                    },
+                    investigation_committee: {
+                        title: "Specialiosios tyrimo komisijos",
+                        chartLabels: ["Gylis ir Nešališkumas", "Poveikis Atskaitomybei", "Greitis", "Strateginis Fokusas"],
+                        countries: {
+                            lt: { name: "Lietuva", text: "Dažnai naudojamos politiniams tikslams pasiekti, tyrimai būna politizuoti, o jų išvados retai virsta realiomis sisteminėmis reformomis.", scores: [2, 3, 3, 2] },
+                            de: { name: "Vokietija", text: "'Enquete-Kommissionen' modelis (mišrios ekspertų ir politikų komisijos) užtikrina gilų ir nešališką sudėtingų problemų nagrinėjimą, orientuotą į ilgalaikius sprendimus.", scores: [5, 4, 2, 5] },
+                            us: { name: "JAV", text: "Kongreso tyrimai (hearings) yra galingas kontrolės įrankis, pasitelkiant didžiulius analitinius resursus, tačiau procesas gali būti ilgas ir politizuotas.", scores: [4, 5, 2, 3] },
+                            fi: { name: "Suomija", text: "Tyrimo komisijos naudojamos retai, pirmenybę teikiant konsensusu grįstam problemų sprendimui per nuolatinius komitetus ir kanclerio instituciją.", scores: [3, 3, 4, 3] },
+                        }
+                    },
+                    expert_analysis: {
+                        title: "Ekspertinių žinių panaudojimas",
+                        chartLabels: ["Prieinamumas", "Nešališkumas", "Sistemiškumas", "Įtaka Sprendimams"],
+                        countries: {
+                            lt: { name: "Lietuva", text: "Analitiniai Seimo kanceliarijos pajėgumai yra riboti. Seimo nariai dažnai remiasi išorės interesų grupių arba asmeninių patarėjų ekspertize.", scores: [2, 2, 2, 3] },
+                            de: { name: "Vokietija", text: "Bundestago Mokslo tarnyba (Wissenschaftliche Dienste) teikia aukštos kokybės nešališką analizę. 'Enquete' komisijos integruoja išorės ekspertus.", scores: [4, 5, 4, 4] },
+                            us: { name: "JAV", text: "Auksinis standartas. Kongreso tyrimų tarnyba (CRS) ir Vyriausybės atskaitomybės biuras (GAO) yra galingos, nešališkos institucijos, teikiančios giluminę analizę.", scores: [5, 5, 5, 4] },
+                            fi: { name: "Suomija", text: "Sistemingas ir nuolatinis bendradarbiavimas su universitetais ir tyrimų centrais per Ateities komitetą ir kitas struktūras.", scores: [4, 4, 5, 5] },
+                        }
+                    }
+                }
+            };
+
+            const tabs = document.querySelectorAll('.nav-link');
+            const mobileNav = document.getElementById('mobile-nav');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            function switchTab(tabId) {
+                tabContents.forEach(content => content.classList.add('hidden'));
+                document.getElementById(tabId).classList.remove('hidden');
+                
+                tabs.forEach(tab => {
+                    if (tab.dataset.tab === tabId) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+                mobileNav.value = tabId;
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(tab.dataset.tab);
+                });
+            });
+            
+            mobileNav.addEventListener('change', (e) => {
+                switchTab(e.target.value);
+            });
+
+            const challengeButtons = document.getElementById('challenge-buttons');
+            const challengeContent = document.getElementById('challenge-content');
+
+            function renderChallenge(challengeId) {
+                const challenge = researchData.challenges[challengeId];
+                challengeContent.innerHTML = `
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">${challenge.title}</h3>
+                    <p class="text-slate-600">${challenge.content}</p>
+                `;
+                document.querySelectorAll('.challenge-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.challenge === challengeId);
+                });
+            }
+
+            challengeButtons.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    renderChallenge(e.target.dataset.challenge);
+                }
+            });
+
+            const instrumentSelector = document.getElementById('instrument-selector');
+            const countryCardsContainer = document.getElementById('instrument-country-cards');
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            let comparisonChart;
+
+            function renderInstrument(instrumentId) {
+                const instrument = researchData.instruments[instrumentId];
+                
+                countryCardsContainer.innerHTML = '';
+                const datasets = [];
+
+                const colors = ['rgba(20, 184, 166, 0.7)', 'rgba(59, 130, 246, 0.7)', 'rgba(234, 179, 8, 0.7)', 'rgba(239, 68, 68, 0.7)'];
+                const borderColors = ['rgb(13, 148, 136)', 'rgb(37, 99, 235)', 'rgb(217, 119, 6)', 'rgb(220, 38, 38)'];
+                
+                let colorIndex = 0;
+                for (const [countryId, countryData] of Object.entries(instrument.countries)) {
+                    const card = document.createElement('div');
+                    card.className = 'card p-4';
+                    card.innerHTML = `
+                        <h4 class="font-bold text-lg mb-1">${countryData.name}</h4>
+                        <p class="text-sm text-slate-600">${countryData.text}</p>
+                    `;
+                    countryCardsContainer.appendChild(card);
+                    
+                    datasets.push({
+                        label: countryData.name,
+                        data: countryData.scores,
+                        backgroundColor: colors[colorIndex].replace('0.7', '0.2'),
+                        borderColor: borderColors[colorIndex],
+                        pointBackgroundColor: borderColors[colorIndex],
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: borderColors[colorIndex],
+                        borderWidth: 2
+                    });
+                    colorIndex++;
+                }
+
+                if (comparisonChart) {
+                    comparisonChart.data.labels = instrument.chartLabels;
+                    comparisonChart.data.datasets = datasets;
+                    comparisonChart.update();
+                } else {
+                    comparisonChart = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: instrument.chartLabels,
+                            datasets: datasets
+                        },
+                        options: {
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                    grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                                    pointLabels: { font: { size: 12 } },
+                                    suggestedMin: 0,
+                                    suggestedMax: 5,
+                                    ticks: {
+                                        stepSize: 1,
+                                        backdropColor: 'rgba(255, 255, 255, 0.75)'
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            instrumentSelector.addEventListener('change', (e) => {
+                renderInstrument(e.target.value);
+            });
+
+            renderChallenge('demography');
+            renderInstrument('future_committee');
+        });
+    </script>
+</body>
+</html>
